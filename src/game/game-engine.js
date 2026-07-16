@@ -28,6 +28,9 @@ class GameEngine {
     update() {
         this.snake.move();
 
+        if (this.mode.wrapAround) {
+            this.applyWrapAround();
+        }
 
         if (this.checkWallCollision()) {
             this.gameOver();
@@ -109,6 +112,22 @@ class GameEngine {
             head.y < 0 ||
             head.y >= this.board.rows
         );
+    }
+
+    applyWrapAround() {
+        const head = this.snake.body[0];
+
+        if (head.x < 0) {
+            head.x = this.board.cols - 1;
+        } else if (head.x >= this.board.cols) {
+            head.x = 0;
+        }
+
+        if (head.y < 0) {
+            head.y = this.board.rows - 1;
+        } else if (head.y >= this.board.rows) {
+            head.y = 0;
+        }
     }
 
     checkSelfCollision() {
