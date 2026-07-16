@@ -3,8 +3,9 @@ import Snake from "./snake";
 import Food from "./food";
 
 class GameEngine {
-    constructor(ctx, onScoreChange) {
+    constructor(ctx, gameMode, onScoreChange) {
         this.ctx = ctx;
+        this.mode = gameMode;
         this.onScoreChange = onScoreChange;
 
         this.board = new Board();
@@ -67,7 +68,7 @@ class GameEngine {
         this.gameLoop = setInterval(() => {
             this.update();
             this.render();
-        }, 400);
+        }, this.mode.speed);
     }
 
     stop() {

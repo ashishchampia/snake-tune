@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useState } from "react";
 import GameEngine from "../game/game-engine";
 import AudioManager from "../audio/audio-manager";
+import GAME_MODES from "../../config/game-modes";
 
 function GameCanvas() {
   const canvasRef = useRef(null);
@@ -15,7 +16,7 @@ function GameCanvas() {
 
     audioManagerRef.current = new AudioManager();
 
-    engineRef.current = new GameEngine(ctx, setScore);
+    engineRef.current = new GameEngine(ctx, GAME_MODES.MEDIUM, setScore);
 
     audioManagerRef.current.onDirectionDetected = (direction) => {
     engineRef.current.changeDirection(direction);
