@@ -14,9 +14,11 @@ function GameCanvas() {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
 
-    audioManagerRef.current = new AudioManager();
+    const selectedMode = GAME_MODES.MEDIUM;
 
-    engineRef.current = new GameEngine(ctx, GAME_MODES.MEDIUM, setScore);
+    audioManagerRef.current = new AudioManager(selectedMode);
+
+    engineRef.current = new GameEngine(ctx, selectedMode, setScore);
 
     audioManagerRef.current.onDirectionDetected = (direction) => {
     engineRef.current.changeDirection(direction);

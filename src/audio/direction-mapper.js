@@ -1,11 +1,6 @@
 class DirectionMapper {
-  constructor() {
-    this.mapping = {
-      C: "UP",
-      D: "RIGHT",
-      E: "DOWN",
-      F: "LEFT",
-    };
+  constructor(noteMapping) {
+    this.mapping = noteMapping;
   }
 
   map(note) {

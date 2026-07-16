@@ -5,7 +5,8 @@ import NoteValidator from "./note-validator";
 import DirectionMapper from "./direction-mapper";
 
 class AudioManager {
-    constructor() {
+    constructor(gameMode) {
+        this.mode = gameMode;
         this.microphone = new Microphone();
 
         this.audioContext = null;
@@ -13,7 +14,7 @@ class AudioManager {
         this.analyser = null;
         this.pitchDetector = null;
         this.noteMapper = new NoteMapper();
-        this.directionMapper = new DirectionMapper();
+        this.directionMapper = new DirectionMapper(gameMode.noteMapping);
         this.onDirectionDetected = null;
         this.audioLoop = null;
         this.noteValidator = new NoteValidator({
