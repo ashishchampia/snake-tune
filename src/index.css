@@ -1,0 +1,119 @@
+/* Responsive base styles */
+:root{
+  --header-height: clamp(56px, 6vh, 80px);
+  --gap: 1rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body,#root{height:100%}
+body{
+  margin:0;
+  font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background:#f6f7fb;
+  color:#111;
+}
+/* App container fills viewport and prevents accidental horizontal scroll */
+.app-root{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+/* Header placeholder (if used) */
+.app-header{
+  height:var(--header-height);
+  display:flex;
+  align-items:center;
+  padding:0 1.25rem;
+  gap:var(--gap);
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  background:linear-gradient(180deg,#fff,#fbfdff);
+}
+/* Main content — take remaining viewport height */
+.app-main{
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+/* Game layout container */
+.game-layout{
+  display:flex;
+  gap:1rem;
+  width:100%;
+  max-width:1400px;
+  align-items:stretch;
+  justify-content:center;
+}
+/* Canvas + controls area */
+.game-area{
+  flex:1 1 600px; /* grow, shrink, base */
+  display:flex;
+  flex-direction:column;
+  gap:0.75rem;
+  align-items:center;
+  padding:0.75rem;
+  background:linear-gradient(180deg,#fff,#fcfdff);
+  border-radius:10px;
+  box-shadow:0 6px 18px rgba(19,19,35,0.04);
+}
+/* Sidebar placeholder */
+.game-sidebar{
+  width:clamp(200px, 22vw, 340px);
+  flex:0 0 auto;
+  padding:0.75rem;
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 6px 18px rgba(19,19,35,0.04);
+}
+/* Canvas container ensures aspect ratio and responsive scaling */
+.canvas-wrap{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:0.5rem;
+}
+canvas.game-canvas{
+  /* Limit the canvas display size without breaking aspect ratio */
+  max-width: min(70vmin, 650px);
+  width:100%;
+  height:auto;
+  display:block;
+  border:2px solid #111;
+  border-radius:6px;
+  background:linear-gradient(180deg,#f8fafc,#ffffff);
+}
+/* Controls */
+.controls{
+  display:flex;
+  gap:0.5rem;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+button{
+  padding:0.55rem 0.75rem;
+  border-radius:6px;
+  border:1px solid rgba(0,0,0,0.08);
+  background:#fff;
+  cursor:pointer;
+}
+/* Score */
+h2.score{
+  margin:0;
+  font-size:1.1rem;
+  font-weight:600;
+}
+/* Responsive breakpoints */
+@media (max-width:900px){
+  .game-layout{flex-direction:column;align-items:center}
+  .game-sidebar{width:100%;}
+  .game-area{width:100%;}
+}
+@media (max-width:480px){
+  .canvas-wrap{padding:0.25rem}
+  canvas.game-canvas{max-width: min(90vmin, 420px)}
+  .app-header{padding:0 0.75rem}
+}

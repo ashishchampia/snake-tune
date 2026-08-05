@@ -2,13 +2,7 @@ import GameCanvas from "./components/GameCanvas.jsx";
 
 function App() {
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        marginTop: "40px",
-      }}
-    >
+    <div className="app-main-inner" style={{width:'100%'}}>
       <GameCanvas />
     </div>
   );

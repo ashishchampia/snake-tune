@@ -5,12 +5,14 @@ import AudioManager from "../audio/audio-manager";
 
 function GameCanvas() {
   const canvasRef = useRef(null);
+  const containerRef = useRef(null);
   const engineRef = useRef(null);
   const audioManagerRef = useRef(null);
   const [score, setScore] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const container = containerRef.current;
     const ctx = canvas.getContext("2d");
 
     audioManagerRef.current = new AudioManager();
@@ -18,11 +20,37 @@ function GameCanvas() {
     engineRef.current = new GameEngine(ctx, setScore);
 
     audioManagerRef.current.onDirectionDetected = (direction) => {
-    engineRef.current.changeDirection(direction);
-};
+      engineRef.current.changeDirection(direction);
+    };
 
-    canvas.width = engineRef.current.board.width;
-    canvas.height = engineRef.current.board.height;
+    const board = engineRef.current.board;
+
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    function resizeCanvas() {
+      // Determine the CSS display size we want for the canvas
+      const containerWidth = Math.max(0, container.clientWidth);
+      // clamp the scale so canvas never grows beyond its natural size on very large screens
+      const desiredDisplayWidth = Math.min(containerWidth, Math.min(window.innerWidth * 0.85, 900));
+      const scaleFactor = desiredDisplayWidth / board.width;
+
+      // Set the CSS size
+      canvas.style.width = `${Math.round(board.width * scaleFactor)}px`;
+      canvas.style.height = `${Math.round(board.height * scaleFactor)}px`;
+
+      // Set the internal resolution with devicePixelRatio to keep it crisp
+      canvas.width = Math.round(board.width * scaleFactor * dpr);
+      canvas.height = Math.round(board.height * scaleFactor * dpr);
+
+      // Transform the context so existing drawing code using board coordinates still works
+      ctx.setTransform(dpr * scaleFactor, 0, 0, dpr * scaleFactor, 0, 0);
+
+      // Re-render after resize to ensure crispness
+      if (engineRef.current) engineRef.current.render();
+    }
+
+    // Initial setup
+    resizeCanvas();
 
     engineRef.current.start();
 
@@ -47,36 +75,40 @@ function GameCanvas() {
     }
 
     window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", resizeCanvas);
 
     return () => {
       engineRef.current.stop();
       audioManagerRef.current.stop();
       window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", resizeCanvas);
     };
   }, []);
 
   return (
-    <div>
-      <h2>Score: {score}</h2>
-      <canvas
-        ref={canvasRef}
-        style={{
-          border: "2px solid black",
-        }}
+    <div className="game-layout">
+      <section className="game-area" ref={containerRef}>
+        <h2 className="score">Score: {score}</h2>
 
-      />
-      <button
-        onClick={() => engineRef.current.restart()}
-      >
-        Restart
-      </button>
-      <button
-        onClick={() => audioManagerRef.current.initialize()}
-      >
-        Enable Microphone
-      </button>
+        <div className="canvas-wrap">
+          <canvas ref={canvasRef} className="game-canvas" />
+        </div>
+
+        <div className="controls">
+          <button onClick={() => engineRef.current && engineRef.current.restart()}>
+            Restart
+          </button>
+
+          <button onClick={() => audioManagerRef.current && audioManagerRef.current.initialize()}>
+            Enable Microphone
+          </button>
+        </div>
+      </section>
+
+      <aside className="game-sidebar">
+        <p style={{margin:0}}>Mode selector / Sidebar content</p>
+      </aside>
     </div>
-
   );
 }
 
