@@ -13,6 +13,7 @@ function GameCanvas() {
   useEffect(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext("2d");
 
     audioManagerRef.current = new AudioManager();
@@ -78,8 +79,8 @@ function GameCanvas() {
     window.addEventListener("resize", resizeCanvas);
 
     return () => {
-      engineRef.current.stop();
-      audioManagerRef.current.stop();
+      if (engineRef.current) engineRef.current.stop();
+      if (audioManagerRef.current) audioManagerRef.current.stop();
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", resizeCanvas);
     };
