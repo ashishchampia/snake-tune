@@ -1,0 +1,302 @@
+:root {
+  /* Color palette variables */
+  --bg: #0F172A; /* Background */
+  --card-bg: rgba(30,41,59,0.6); /* glassy card base */
+  --card-border: rgba(255,255,255,0.06);
+  --card-blur: 8px;
+  --primary: #22C55E;
+  --secondary: #3B82F6;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --text: #F8FAFC;
+  --muted: #CBD5E1;
+
+  --container-max-width: 1280px;
+  --side-panel-width: 250px; /* between 240-260 as requested */
+  --column-gap: 24px;
+
+  --radius: 16px;
+  --shadow-1: 0 6px 18px rgba(2,6,23,0.6);
+  --shadow-2: 0 8px 30px rgba(2,6,23,0.55);
+  --transition: 0.25s ease;
+}
+
+/* Page background (applies globally inside the root container) */
+html, body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.game-canvas-root {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin: 40px auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.game-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.score-display {
+  justify-self: end;
+  font-size: 16px;
+  color: var(--muted);
+}
+
+/* Three column centered layout */
+.three-column-row {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 250px;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+/* Side panels: equal fixed width */
+.panel-left,
+.panel-right {
+  width: 100%;
+}
+
+/* Center column: flexible and centers content */
+.panel-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Canvas wrapper remains the overlay positioning context */
+.canvas-wrapper {
+  position: relative;
+  width: min(100%, 505px);
+  aspect-ratio: 1 / 1;
+  margin: auto;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-2);
+}
+
+/* Ensure canvas fills wrapper width but preserves its own aspect (engine controls actual pixel size) */
+.canvas-wrapper canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Panel inner: create a glassmorphism card appearance for both side panels */
+.panel-inner > * {
+  /* Target the child component root (CurrentControlsPanel, LiveAudioStatusPanel) */
+  background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)) !important;
+  background-color: var(--card-bg) !important;
+  border-radius: var(--radius) !important;
+  padding: 16px !important;
+  color: var(--text) !important;
+  border: 1px solid var(--card-border) !important;
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  box-shadow: var(--shadow-1) !important;
+  transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+
+
+/* Consistent card content styling */
+.panel-inner > * strong,
+.panel-inner > * .label {
+  color: var(--muted);
+}
+
+/* Highlight important values inside cards */
+.panel-inner > * .value,
+.panel-inner > * .note-value {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Center controls (Restart / Pause) styling */
+.center-controls {
+  display: flex;
+  gap: 12px;
+  justify-content: center; /* centers Restart / Pause under the canvas */
+  margin-top: 12px;
+}
+
+/* Microphone control alignment under right panel */
+.mic-control {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center; /* centers Enable Microphone under right panel */
+}
+
+/* Reusable button base inside the game area */
+.game-canvas-root button {
+  appearance: none;
+  border: none;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition), color var(--transition);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.45);
+  background: rgba(255,255,255,0.02);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+
+/* Mode buttons are secondary */
+.mode-buttons button {
+  background: linear-gradient(180deg, rgba(59,130,246,0.12), rgba(59,130,246,0.08));
+  color: var(--secondary);
+  border: 1px solid rgba(59,130,246,0.18);
+}
+.mode-buttons button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(59,130,246,0.12);
+}
+
+/* Primary action buttons (Restart, Play Again, Enable Microphone) - select by context */
+.center-controls button,
+.canvas-wrapper > div button,
+.mic-control button {
+  background: linear-gradient(180deg, rgba(34,197,94,0.12), rgba(34,197,94,0.08));
+  color: var(--primary);
+  border: 1px solid rgba(34,197,94,0.22);
+}
+.center-controls button:hover,
+.canvas-wrapper > div button:hover,
+.mic-control button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(34,197,94,0.12);
+}
+
+/* Pause button: neutral style but hover lift */
+.center-controls button:nth-child(2) {
+  background: rgba(255,255,255,0.02);
+  color: var(--muted);
+  border: 1px solid rgba(255,255,255,0.04);
+}
+.center-controls button:nth-child(2):hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 36px rgba(2,6,23,0.35);
+}
+
+/* Overlay styling override (the overlay is an absolute div inside .canvas-wrapper) */
+.canvas-wrapper > div {
+  /* This targets the overlay div that exists as a child of canvas-wrapper */
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.7)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text) !important;
+  text-align: center !important;
+}
+
+.canvas-wrapper > div > div:first-child { /* GAME OVER title */
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  margin-bottom: 12px !important;
+}
+
+.canvas-wrapper > div > div:nth-child(2) { /* Score */
+  margin-bottom: 18px !important;
+  font-size: 16px !important;
+  color: var(--muted) !important;
+}
+
+.canvas-wrapper > div button {
+  padding: 12px 20px !important;
+  border-radius: 12px !important;
+  background: var(--primary) !important;
+  color: #041105 !important; /* dark text over green */
+  border: none !important;
+  box-shadow: 0 12px 36px rgba(34,197,94,0.18) !important;
+}
+
+/* Make values inside header prominent */
+.score-display {
+  color: var(--muted);
+}
+
+/* Small screens: stack */
+@media (max-width: 1200px) {
+
+.three-column-row{
+    grid-template-columns:220px 1fr 220px;
+    gap:18px;
+}
+
+.game-title{
+    font-size:24px;
+}
+
+}
+
+@media (max-width:950px){
+
+.three-column-row{
+
+    grid-template-columns:1fr;
+}
+
+.panel-left,
+.panel-right{
+
+    max-width:700px;
+    margin:auto;
+}
+
+.canvas-wrapper{
+
+    width:100%;
+}
+
+}
+
+@media (max-width:600px){
+
+.game-canvas-root{
+
+    padding:12px;
+}
+
+.mode-buttons{
+
+    flex-wrap:wrap;
+}
+
+.center-controls{
+
+    flex-direction:column;
+}
+
+.game-title{
+
+    font-size:22px;
+}
+
+}

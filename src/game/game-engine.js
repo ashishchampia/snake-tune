@@ -12,9 +12,14 @@ class GameEngine {
         this.snake = new Snake();
         this.food = new Food();
 
+        this.obstacles = [];
+
         this.gameLoop = null;
         this.isGameOver = false;
         this.score = 0;
+       this.onGameOver = null;
+ 
+       this.spawnObstacles();
     }
 
     render() {
@@ -22,6 +27,17 @@ class GameEngine {
 
         this.board.draw(this.ctx);
         this.food.draw(this.ctx, this.board.cellSize);
+
+        this.ctx.fillStyle = "gray";
+        this.obstacles.forEach((obstacle) => {
+            this.ctx.fillRect(
+                obstacle.x * this.board.cellSize,
+                obstacle.y * this.board.cellSize,
+                this.board.cellSize,
+                this.board.cellSize
+            );
+        });
+
         this.snake.draw(this.ctx, this.board.cellSize);
     }
 
@@ -37,7 +53,12 @@ class GameEngine {
             return;
         }
 
-        if (this.checkSelfCollision()) {
+        if (this.checkObstacleCollision()) {
+            this.gameOver();
+            return;
+        }
+
+        if (this.mode.selfCollisionEnabled && this.checkSelfCollision()) {
             this.gameOver();
             return;
         }
@@ -83,6 +104,8 @@ class GameEngine {
         let randomY;
         let isOnSnake;
 
+        let isOnObstacle;
+
         do {
             randomX = Math.floor(Math.random() * this.board.cols);
             randomY = Math.floor(Math.random() * this.board.rows);
@@ -94,7 +117,14 @@ class GameEngine {
                 );
             });
 
-        } while (isOnSnake);
+            isOnObstacle = this.obstacles.some(obstacle => {
+                return (
+                    obstacle.x === randomX &&
+                    obstacle.y === randomY
+                );
+            });
+
+        } while (isOnSnake || isOnObstacle);
 
         this.food.setPosition(randomX, randomY);
     }
@@ -143,32 +173,80 @@ class GameEngine {
             });
     }
 
+    checkObstacleCollision() {
+        const head = this.snake.body[0];
+
+        return this.obstacles.some(obstacle => {
+            return (
+                obstacle.x === head.x &&
+                obstacle.y === head.y
+            );
+        });
+    }
+
+    spawnObstacles() {
+        const obstacleCount = Math.max(0, this.mode.obstacleCount || 0);
+        this.obstacles = [];
+
+        while (this.obstacles.length < obstacleCount) {
+            const randomX = Math.floor(Math.random() * this.board.cols);
+            const randomY = Math.floor(Math.random() * this.board.rows);
+
+            const isOnSnake = this.snake.body.some(segment => {
+                return (
+                    segment.x === randomX &&
+                    segment.y === randomY
+                );
+            });
+
+            const isOnFood = this.food.x === randomX && this.food.y === randomY;
+
+            const isOnObstacle = this.obstacles.some(obstacle => {
+                return (
+                    obstacle.x === randomX &&
+                    obstacle.y === randomY
+                );
+            });
+
+            if (!isOnSnake && !isOnFood && !isOnObstacle) {
+                this.obstacles.push({ x: randomX, y: randomY });
+            }
+        }
+    }
+
     gameOver() {
+        if (this.isGameOver) {
+            return;
+        }
+ 
         this.isGameOver = true;
-
+ 
         this.stop();
-
-        alert("Game Over!");
+ 
+        if (typeof this.onGameOver === "function") {
+            this.onGameOver({ score: this.score });
+        }
     }
 
     restart() {
-    this.stop();
+        this.stop();
 
-    this.snake = new Snake();
-    this.food = new Food();
+        this.snake = new Snake();
+        this.food = new Food();
 
-    this.score = 0;
+        this.score = 0;
 
-    if (this.onScoreChange) {
-        this.onScoreChange(this.score);
+        if (this.onScoreChange) {
+            this.onScoreChange(this.score);
+        }
+
+        this.isGameOver = false;
+
+        this.spawnObstacles();
+        this.spawnFood();
+
+        this.start();
     }
-
-    this.isGameOver = false;
-
-    this.spawnFood();
-
-    this.start();
-}
 
     getScore() {
         return this.score;

@@ -1,16 +1,15 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import LandingPage from "./pages/LandingPage.jsx";
 import GameCanvas from "./components/GameCanvas.jsx";
 
 function App() {
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        marginTop: "40px",
-      }}
-    >
-      <GameCanvas />
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/game" element={<GameCanvas />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
